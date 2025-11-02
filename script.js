@@ -1,71 +1,74 @@
 document.addEventListener('DOMContentLoaded', function () {
-    // Initialize AOS for scroll animations
     AOS.init({
-        duration: 1000, // Animation duration
-        once: true,     // Whether animation should happen only once
+        duration: 1000,
+        once: true,
     });
 
-    // List of technologies to display in the slider
-    const technologies = [
-        { name: 'AWS', img: 'aws.png' },
-        { name: 'Blender', img: 'blender.png' },
-        { name: 'C#', img: 'csharp.png' },
-        { name: 'Django', img: 'django.png' },
-        { name: 'Docker', img: 'docker.png' },
-        { name: 'Firebase', img: 'firebase.png' },
-        { name: 'Flutter', img: 'flutter.png' },
-        { name: 'HTML5', img: 'html5.png' },
-        { name: 'Laravel', img: 'laravel.png' },
-        { name: 'MongoDB', img: 'mongodb.png' },
-        { name: 'Node.js', img: 'nodejs.png' },
-        { name: 'PHP', img: 'php.png' },
-        { name: 'Python', img: 'python.png' },
-        { name: 'React', img: 'react.png' },
-        { name: 'TypeScript', img: 'typescript.png' },
-        { name: 'Unity', img: 'unity.png' },
-    ];
+    // Retrasar la ejecución para asegurar que el DOM esté completamente cargado y pintado
+    setTimeout(() => {
+        const techLogos = [
+            'aws.png', 'blender.png', 'csharp.png', 'django.png', 'docker.png', 
+            'firebase.png', 'flutter.png', 'html5.png', 'laravel.png', 'mongodb.png', 
+            'nodejs.png', 'php.png', 'python.png', 'react.png', 'typescript.png', 'unity.png'
+        ];
 
-    const sliderWrapper = document.querySelector('.swiper-wrapper');
+        const formatTechName = (fileName) => {
+            let name = fileName.split('.')[0];
+            if (name === 'aws') return 'AWS';
+            if (name === 'csharp') return 'C#';
+            if (name === 'html5') return 'HTML5';
+            if (name === 'nodejs') return 'Node.js';
+            if (name === 'php') return 'PHP';
+            return name.charAt(0).toUpperCase() + name.slice(1);
+        };
 
-    // Check if the slider element exists before trying to add to it
-    if (sliderWrapper) {
-        technologies.forEach(tech => {
-            const slide = document.createElement('div');
-            slide.classList.add('swiper-slide');
-            // Corrected the image path to point to the Assets/tech-logos/ directory
-            slide.innerHTML = `
-                <img src="Assets/tech-logos/${tech.img}" alt="${tech.name}">
-                <span>${tech.name}</span>
-            `;
-            sliderWrapper.appendChild(slide);
-        });
-    } else {
-        console.error('Slider wrapper not found!');
-    }
+        const createSlider = (sliderClass, logos, reverse = false) => {
+            const sliderWrapper = document.querySelector(`${sliderClass} .swiper-wrapper`);
+            
+            if (sliderWrapper) {
+                // SOLUCIÓN: Duplicar los logos para que el bucle infinito funcione sin avisos
+                const logosForLoop = [...logos, ...logos, ...logos, ...logos];
 
-    // Initialize Swiper slider
-    const swiper = new Swiper('.swiper-container', {
-        loop: true,
-        slidesPerView: 'auto',
-        spaceBetween: 30,
-        autoplay: {
-            delay: 2000,
-            disableOnInteraction: false,
-        },
-        // Responsive breakpoints
-        breakpoints: {
-            640: {
-                slidesPerView: 3,
-                spaceBetween: 20,
-            },
-            768: {
-                slidesPerView: 5,
-                spaceBetween: 40,
-            },
-            1024: {
-                slidesPerView: 7,
-                spaceBetween: 50,
-            },
-        }
-    });
+                logosForLoop.forEach(logo => {
+                    const slide = document.createElement('div');
+                    slide.classList.add('swiper-slide');
+                    // SOLUCIÓN: Usar la ruta de archivo correcta
+                    slide.innerHTML = `
+                        <img src="Assets/${logo}" alt="${formatTechName(logo)}">
+                        <span>${formatTechName(logo)}</span>
+                    `;
+                    sliderWrapper.appendChild(slide);
+                });
+
+                // Inicializar el carrusel DESPUÉS de añadir los elementos
+                new Swiper(sliderClass, {
+                    loop: true,
+                    slidesPerView: 'auto',
+                    spaceBetween: 30,
+                    freeMode: true,
+                    autoplay: {
+                        delay: 0,
+                        disableOnInteraction: false,
+                        reverseDirection: reverse,
+                    },
+                    speed: 5000,
+                    grabCursor: true,
+                });
+            } else {
+                console.error(`Error crítico: No se pudo encontrar el contenedor del carrusel ${sliderClass}`);
+            }
+        };
+
+        // Dividir los logos originales en tres grupos
+        const midIndex1 = Math.ceil(techLogos.length / 3);
+        const midIndex2 = midIndex1 + Math.ceil((techLogos.length - midIndex1) / 2);
+        const slider1Logos = techLogos.slice(0, midIndex1);
+        const slider2Logos = techLogos.slice(midIndex1, midIndex2);
+        const slider3Logos = techLogos.slice(midIndex2);
+
+        // Crear cada carrusel con su grupo de logos
+        createSlider('.slider-1', slider1Logos, false);
+        createSlider('.slider-2', slider2Logos, true); // El del medio va en reversa
+        createSlider('.slider-3', slider3Logos, false);
+    }, 0); // El retardo de 0ms es clave para la sincronización
 });
