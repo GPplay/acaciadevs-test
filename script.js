@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', function () {
         once: true,
     });
 
-    // Retrasar la ejecución para asegurar que el DOM esté completamente cargado y pintado
     setTimeout(() => {
         const techLogos = [
             'aws.png', 'blender.png', 'csharp.png', 'django.png', 'docker.png', 
@@ -26,21 +25,19 @@ document.addEventListener('DOMContentLoaded', function () {
             const sliderWrapper = document.querySelector(`${sliderClass} .swiper-wrapper`);
             
             if (sliderWrapper) {
-                // SOLUCIÓN: Duplicar los logos para que el bucle infinito funcione sin avisos
                 const logosForLoop = [...logos, ...logos, ...logos, ...logos];
 
                 logosForLoop.forEach(logo => {
                     const slide = document.createElement('div');
                     slide.classList.add('swiper-slide');
-                    // SOLUCIÓN: Usar la ruta de archivo correcta
+                    // SOLUCIÓN: Usar la ruta de archivo ABSOLUTA
                     slide.innerHTML = `
-                        <img src="Assets/${logo}" alt="${formatTechName(logo)}">
+                        <img src="/Assets/${logo}" alt="${formatTechName(logo)}">
                         <span>${formatTechName(logo)}</span>
                     `;
                     sliderWrapper.appendChild(slide);
                 });
 
-                // Inicializar el carrusel DESPUÉS de añadir los elementos
                 new Swiper(sliderClass, {
                     loop: true,
                     slidesPerView: 'auto',
@@ -59,16 +56,14 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         };
 
-        // Dividir los logos originales en tres grupos
         const midIndex1 = Math.ceil(techLogos.length / 3);
         const midIndex2 = midIndex1 + Math.ceil((techLogos.length - midIndex1) / 2);
         const slider1Logos = techLogos.slice(0, midIndex1);
         const slider2Logos = techLogos.slice(midIndex1, midIndex2);
         const slider3Logos = techLogos.slice(midIndex2);
 
-        // Crear cada carrusel con su grupo de logos
         createSlider('.slider-1', slider1Logos, false);
-        createSlider('.slider-2', slider2Logos, true); // El del medio va en reversa
+        createSlider('.slider-2', slider2Logos, true);
         createSlider('.slider-3', slider3Logos, false);
-    }, 0); // El retardo de 0ms es clave para la sincronización
+    }, 0);
 });
